@@ -1,0 +1,144 @@
+go atlas
+
+set vdrain=1
+set vbase=-3.5
+set vg=0
+set vgate=-0.1
+
+mesh space.mult=1.0 
+
+x.mesh loc=0.0    spac=0.05
+x.mesh loc=0.08    spac=0.008
+x.mesh loc=0.095    spac=0.001
+x.mesh loc=0.1    spac=0.001
+x.mesh loc=0.105    spac=0.001
+x.mesh loc=0.12   spac=0.008
+x.mesh loc=0.145    spac=0.005
+x.mesh loc=0.155    spac=0.005
+x.mesh loc=0.183    spac=0.008
+x.mesh loc=0.195    spac=0.001
+x.mesh loc=0.2    spac=0.001
+x.mesh loc=0.205    spac=0.001
+x.mesh loc=0.220    spac=0.008
+x.mesh loc=0.3    spac=0.05
+
+
+y.mesh loc=-0.015 spac=0.002
+y.mesh loc=-0.013 spac=0.002
+y.mesh loc=-0.007 spac=0.002
+y.mesh loc=-0.004 spac=0.002
+y.mesh loc=-0.003 spac=0.002
+y.mesh loc=0.0    spac=0.002
+y.mesh loc=0.05   spac=0.002
+y.mesh loc=0.053   spac=0.002
+y.mesh loc=0.057   spac=0.002
+y.mesh loc=0.063   spac=0.002
+y.mesh loc=0.065   spac=0.002
+
+
+region num=1 material=vacuum
+region num=2 x.min=0.1 x.max=0.145 y.min=-0.003 y.max=0.0  material=Hfo2
+region num=3 x.min=0.0 x.max=0.3 y.min=0.0   y.max=0.05 material=silicon
+region num=4 x.min=0.1 x.max=0.145 y.min=0.05   y.max=0.053 material=Hfo2
+region num=5 x.min=0.155 x.max=0.2 y.min=-0.003 y.max=0.0  material=Sio2
+region num=6 x.min=0.155 x.max=0.2 y.min=-0.007 y.max=-0.003  material=Nitride
+region num=7 x.min=0.155 x.max=0.2 y.min=-0.013 y.max=-0.007  material=Oxide
+region num=8 x.min=0.1 x.max=0.2 y.min=0.0 y.max=0.05 material=SiGe x.comp=0.3
+region num=9 x.min=0.155 x.max=0.2 y.min=0.05   y.max=0.053  material=Sio2
+region num=10 x.min=0.155 x.max=0.2 y.min=0.053 y.max=0.057  material=Nitride
+region num=11 x.min=0.155 x.max=0.2 y.min=0.057 y.max=0.063  material=Oxide
+
+qtregion number=1 pts.normal=10 pts.tunnel=131 x1=0.195 y1=-0.015 x2=0.195 y2=0.065 \
+x3=0.205 y3=0.065 x4=0.205 y4=-0.015
+
+#qtregion number=2 pts.normal=10 pts.tunnel=131 x1=0.095 y1=0.0 x2=0.095 y2=0.05 \
+x3=0.105 y3=0.05 x4=0.105 y4=0.0
+
+electrode name=gate   x.min=0.1 x.max=0.145 y.min=0.053 y.max=0.065
+electrode name=gate   x.min=0.1 x.max=0.145 y.min=-0.015 y.max=-0.003
+electrode name=source x.min=0.0 x.max=0.0 y.min=0.0    y.max=0.05
+electrode name=drain  x.min=0.3 x.max=0.3 y.min=0.0    y.max=0.05
+electrode name=base  x.min=0.155 x.max=0.2 y.min=-0.015 y.max=-0.013
+electrode name=base  x.min=0.155 x.max=0.2 y.min=0.063 y.max=0.065
+
+interface n.i dynasonos
+
+doping  uniform n.type conc=1e19 x.min=0.0 x.max=0.1 y.min=0.0   y.max=0.05 
+doping  uniform p.type conc=1e18 x.min=0.1 x.max=0.2 y.min=0.0 y.max=0.05
+doping  uniform n.type conc=1e19 x.min=0.2 x.max=0.3 y.min=0.0   y.max=0.05
+
+
+ 
+material material=Oxide taun0=1.0 taup0=1.0 mc=0.4 mv=0.6 nc300=1e19 nv300=1e19
+#material material=silicon  mc=0.3 mv=0.2
+material material=nitride semiconductor nc300=1e19 nv300=1e19 mun=1.0e-1 mup=1.0e-1 mc=1.0 mv=1.0 taun0=1.0 taup0=1.0
+
+contact name=gate workfunction=4.6
+contact name=source 
+contact name=drain
+contact name=base  workfunction=4.8
+
+
+nitridecharge  nt.p=3.0e19  nt.n=3.0e19  tau.n=1.0e-4 tau.p=1.0e-4 hole.depth=1.3 elec.depth=1.3 sigmat.p=1e-13 sigmat.n=1e-13 sigman.p=0e-13 sigmap.n=0e-13 pf.barrier=1.1 
+
+probe name=nettcharge sonos.charge integrate x.min=0.155 x.max=0.2 y.min=-0.007 y.max=-0.003 
+probe name=netcharge sonos.charge integrate x.min=0.155 x.max=0.2 y.min=0.053 y.max=0.057
+#method newton dt.min=1.0e-14
+method newton carrier=2 autonr
+
+models conmob consrh  hhi hei  pf.nitride bbt.nonlocal bbt.forward ni.fermi mass.tunnel=40  bgn print
+#models srh hhi cvt bipolar auger print pf.nitride 
+output sonos.rates con.band val.band impact
+impact Toyabe
+solve init
+solve prev
+save outf=nwsgst_potsio2.str
+
+#quit
+log outf=nwsgst_potsio2.log
+
+SOLVE Vdrain=0 Vbase=0 Vgate=$vgate RAMPTIME=1E-9 TSTOP=1e-6 DT=1e-11
+save outf= nwsgstsio2_0.str
+
+###write ##1st pulse
+SOLVE Vdrain=$vdrain Vbase=$vbase Vgate=$vg RAMPTIME=1E-9 TSTOP=2e-6 DT=1e-11
+save outf= nwsgstsio2_1.str
+##hold
+SOLVE Vdrain=0 Vbase=0 Vgate=$vgate RAMPTIME=1E-9 TSTOP=3e-6 DT=1e-11
+save outf= nwsgstsio2_2.str
+
+##2 pulse
+SOLVE Vdrain=$vdrain Vbase=$vbase Vgate=$vg RAMPTIME=1E-9 TSTOP=4e-6 DT=1e-11
+save outf= nwsgstsio2_3.str
+SOLVE Vdrain=0 Vbase=0 Vgate=$vgate RAMPTIME=1E-9 TSTOP=5e-6 DT=1e-11
+save outf= nwsgstsio2_4.str
+
+SOLVE Vdrain=$vdrain Vbase=$vbase Vgate=$vg RAMPTIME=1E-9 TSTOP=6e-6 DT=1e-11
+save outf= nwsgstsio2_5.str
+SOLVE Vdrain=0 Vbase=0 Vgate=$vgate RAMPTIME=1E-9 TSTOP=7e-6 DT=1e-11
+save outf= nwsgstsio2_6.str
+
+SOLVE Vdrain=$vdrain Vbase=$vbase Vgate=$vg RAMPTIME=1E-9 TSTOP=8e-6 DT=1e-11
+save outf= nwsgstsio2_7.str
+SOLVE Vdrain=0 Vbase=0 Vgate=$vgate RAMPTIME=1E-9 TSTOP=9e-6 DT=1e-11
+save outf= nwsgstsio2_8.str
+
+SOLVE Vdrain=$vdrain Vbase=$vbase Vgate=$vg RAMPTIME=1E-9 TSTOP=10e-6 DT=1e-11
+save outf= nwsgstsio2_9.str
+SOLVE Vdrain=0 Vbase=0 Vgate=$vgate RAMPTIME=1E-9 TSTOP=11e-6 DT=1e-11
+save outf= nwsgstsio2_10.str
+
+SOLVE Vdrain=$vdrain Vbase=$vbase Vgate=$vg RAMPTIME=1E-9 TSTOP=12e-6 DT=1e-11
+save outf= nwsgstsio2_11.str
+SOLVE Vdrain=0 Vbase=0 Vgate=$vgate RAMPTIME=1E-9 TSTOP=13e-6 DT=1e-11
+save outf= nwsgstsio2_12.str
+
+SOLVE Vdrain=$vdrain Vbase=$vbase Vgate=$vg RAMPTIME=1E-9 TSTOP=14e-6 DT=1e-11
+save outf= nwsgstsio2_13.str
+SOLVE Vdrain=0 Vbase=0 Vgate=$vgate RAMPTIME=1E-9 TSTOP=15e-6 DT=1e-11
+save outf= nwsgstsio2_14.str
+
+SOLVE Vdrain=$vdrain Vbase=$vbase Vgate=$vg RAMPTIME=1E-9 TSTOP=16e-6 DT=1e-11
+save outf= nwsgstsio2_15.str
+SOLVE Vdrain=0 Vbase=0 Vgate=$vgate RAMPTIME=1E-9 TSTOP=17e-6 DT=1e-11
+save outf= nwsgstsio2_16.str
